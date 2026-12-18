@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1120" />
+  <title>Bíblia Voz Status v2</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body {
+      margin: 0; padding: 16px;
+      background: #0b1120; color: #f8fafc;
+      display: flex; justify-content: center;
+    }
+    .app { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 14px; }
+    header {
+      text-align: center; padding: 10px 0;
+      border-bottom: 1px solid #1e293b;
+    }
+    header h1 { margin: 0; font-size: 1.35rem; color: #fbbf24; }
+    header p { margin: 4px 0 0; font-size: 0.85rem; color: #94a3b8; }
+
+    .card {
+      background: #111827; border: 1px solid #1f2937;
+      border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    label { font-size: 0.85rem; font-weight: 600; color: #cbd5e1; }
+    select, textarea, input[type="text"], input[type="range"], input[type="color"] {
+      width: 100%; padding: 10px; border-radius: 10px;
+      border: 1px solid #334155; background: #0f172a; color: #f8fafc;
+      font-size: 0.95rem;
+    }
+    textarea { resize: vertical; min-height: 88px; line-height: 1.4; }
+    .row { display: flex; gap: 10px; align-items: center; }
+    .row > div { flex: 1; }
+
+    .btn {
+      width: 100%; padding: 12px; border: none; border-radius: 12px;
+      font-size: 0.95rem; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: opacity 0.2s;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0b1120; }
+    .btn-secondary { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-success { background: #16a34a; color: #fff; }
+
+    .file-btn {
+      display: block; text-align: center; padding: 10px;
+      border: 1px dashed #475569; border-radius: 10px;
+      background: #0f172a; color: #cbd5e1; cursor: pointer; font-size: 0.9rem;
+    }
+    input[type="file"] { display: none; }
+
+    .preview-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    canvas {
+      width: 240px; height: 426px;
+      border-radius: 16px; border: 2px solid #334155; background: #000;
+    }
+    .status-msg { font-size: 0.85rem; color: #fbbf24; text-align: center; min-height: 20px; }
+    #resultBox { display: none; flex-direction: column; gap: 10px; }
+    #resultVideo { width: 100%; max-height: 420px; border-radius: 14px; background: #000; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>📖 Bíblia Voz Status</h1>
+      <p>Mensagens bíblicas com sua voz, música e molduras</p>
+    </header>
+
+    <!-- 1. PASSAGEM BÍBLICA -->
+    <div class="card">
+      <label for="presetSelect">1. Escolha uma passagem ou digite a sua:</label>
+      <select id="presetSelect">
+        <option value="">-- Selecionar versículo pronto --</option>
+        <option value="Salmos 23:1-2|O Senhor é o meu pastor; nada me faltará. Deitar-me faz em verdes pastos, guia-me mansamente a águas tranquilas.">Salmos 23:1-2</option>
+        <option value="João 3:16|Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito, para que todo aquele que nele crê não pereça, mas tenha a vida eterna.">João 3:16</option>
+        <option value="Filipenses 4:13|Posso todas as coisas naquele que me fortalece.">Filipenses 4:13</option>
+        <option value="Jeremias 29:11|Porque eu bem sei os pensamentos que tenho a vosso respeito, diz o Senhor; pensamentos de paz, e não de mal, para vos dar o fim que esperais.">Jeremias 29:11</option>
+        <option value="Provérbios 3:5-6|Confia no Senhor de todo o teu coração, e não te estribes no teu próprio entendimento. Reconhece-o em todos os teus caminhos, e ele endireitará as tuas veredas.">Provérbios 3:5-6</option>
+        <option value="Isaías 41:10|Não temas, porque eu sou contigo; não te assombres, porque eu sou teu Deus; eu te fortaleço, e te ajudo, e te sustento com a destra da minha justiça.">Isaías 41:10</option>
+        <option value="Salmos 91:1-2|Aquele que habita no esconderijo do Altíssimo, à sombra do Onipotente descansará. Direi do Senhor: Ele é o meu Deus, o meu refúgio, a minha fortaleza, e nele confiarei.">Salmos 91:1-2</option>
+      </select>
+
+      <label for="verseRef">Referência (ex: Salmos 23:1):</label>
+      <input type="text" id="verseRef" value="Salmos 23:1" />
+
+      <label for="verseText">Texto da Passagem:</label>
+      <textarea id="verseText">O Senhor é o meu pastor; nada me faltará.</textarea>
+    </div>
+
+    <!-- 2. VÍDEO DE FUNDO -->
+    <div class="card">
+      <label>2. Vídeo de fundo (opcional — se não enviar, usa fundo animado):</label>
+      <label class="file-btn" for="videoInput" id="videoLabel">🎬 Escolher vídeo da galeria</label>
+      <input type="file" id="videoInput" accept="video/*" />
+    </div>
+
+    <!-- 3. VOZ E MÚSICA INSTRUMENTAL -->
+    <div class="card">
+      <label>3. Sua voz (clonada ou gravada agora):</label>
+      <label class="file-btn" for="audioInput" id="audioLabel">🎙️ Importar áudio da voz clonada (MP3 / WAV / M4A)</label>
+      <input type="file" id="audioInput" accept="audio/*" />
+
+      <button class="btn btn-secondary" id="recordBtn" type="button">🔴 Gravar minha voz agora</button>
+
+      <label for="voiceVol">Volume da Sua Voz: <span id="voiceVolVal">100%</span></label>
+      <input type="range" id="voiceVol" min="0" max="150" value="100" />
+
+      <hr style="border:0; border-top:1px solid #1e293b; width:100%; margin:4px 0;">
+
+      <label for="musicMode">Música instrumental de fundo:</label>
+      <select id="musicMode">
+        <option value="none">Sem música de fundo</option>
+        <option value="ambient" selected>🎹 Música ambiente suave do app (grátis)</option>
+        <option value="custom">🎵 Usar meu próprio áudio / instrumental</option>
+      </select>
+
+      <div id="customMusicBox" style="display:none;">
+        <label class="file-btn" for="musicInput" id="musicLabel">🎵 Escolher música instrumental (MP3 / WAV)</label>
+        <input type="file" id="musicInput" accept="audio/*" />
+      </div>
+
+      <label for="musicVol">Volume da Música de Fundo: <span id="musicVolVal">25%</span></label>
+      <input type="range" id="musicVol" min="0" max="100" value="25" />
+
+      <button class="btn btn-secondary" id="testAudioBtn" type="button">🔊 Testar Voz + Música</button>
+    </div>
+
+    <!-- 4. FONTES E MOLDURAS BÍBLICAS -->
+    <div class="card">
+      <label>4. Moldura Bíblica, Fonte e Estilo:</label>
+      <div class="row">
+        <div>
+          <label for="frameStyle">Moldura Bíblica</label>
+          <select id="frameStyle">
+            <option value="gold" selected>✨ Dourada Clássica</option>
+            <option value="glass">🪟 Cartão Translúcido</option>
+            <option value="minimal">➖ Linhas Minimalistas</option>
+            <option value="glow">🌟 Luz Celestial</option>
+            <option value="none">Sem moldura</option>
+          </select>
+        </div>
+        <div>
+          <label for="fontFamily">Modelo de Fonte</label>
+          <select id="fontFamily">
+            <option value="Georgia, serif" selected>Clássica Bíblica</option>
+            <option value="system-ui, sans-serif">Moderna Limpa</option>
+            <option value="'Brush Script MT', 'Segoe Script', cursive">Poética / Manuscrita</option>
+            <option value="Impact, 'Arial Black', sans-serif">Forte / Destaque</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="fontSize">Tamanho</label>
+          <input type="range" id="fontSize" min="24" max="54" value="36" />
+        </div>
+        <div>
+          <label for="textPos">Posição</label>
+          <select id="textPos">
+            <option value="center" selected>Centro</option>
+            <option value="top">Topo</option>
+            <option value="bottom">Embaixo</option>
+          </select>
+        </div>
+        <div>
+          <label for="textColor">Cor</label>
+          <input type="color" id="textColor" value="#ffffff" style="height:40px; padding:2px;" />
+        </div>
+      </div>
+
+      <label for="overlayOpacity">Escurecer fundo (para ler melhor): <span id="opVal">45%</span></label>
+      <input type="range" id="overlayOpacity" min="0" max="80" value="45" />
+    </div>
+
+    <!-- PREVIEW E EXPORTAÇÃO -->
+    <div class="card preview-wrap">
+      <label>Prévia do Status (9:16):</label>
+      <canvas id="canvas" width="720" height="1280"></canvas>
+      <div class="status-msg" id="statusMsg">Importe ou grave sua voz para gerar o vídeo.</div>
+      <button class="btn btn-primary" id="renderBtn" type="button">✨ Gerar Vídeo para Status</button>
+    </div>
+
+    <!-- RESULTADO FINAL -->
+    <div class="card" id="resultBox">
+      <label>✅ Vídeo pronto! Assista, baixe ou compartilhe:</label>
+      <video id="resultVideo" controls playsinline></video>
+      <button class="btn btn-success" id="downloadBtn" type="button">⬇️ Baixar Vídeo</button>
+      <button class="btn btn-secondary" id="shareBtn" type="button" style="display:none;">📲 Compartilhar no WhatsApp / Status</button>
+    </div>
+  </div>
+
+  <!-- Elementos ocultos de mídia -->
+  <video id="bgVideo" muted loop playsinline style="display:none;"></video>
+  <audio id="voiceAudio" playsinline style="display:none;"></audio>
+  <audio id="bgMusicAudio" loop playsinline style="display:none;"></audio>
+
+  <script>
+    const presetSelect = document.getElementById('presetSelect');
+    const verseRef = document.getElementById('verseRef');
+    const verseText = document.getElementById('verseText');
+    const videoInput = document.getElementById('videoInput');
+    const videoLabel = document.getElementById('videoLabel');
+    const audioInput = document.getElementById('audioInput');
+    const audioLabel = document.getElementById('audioLabel');
+    const recordBtn = document.getElementById('recordBtn');
+
+    const voiceVolInput = document.getElementById('voiceVol');
+    const voiceVolVal = document.getElementById('voiceVolVal');
+    const musicMode = document.getElementById('musicMode');
+    const customMusicBox = document.getElementById('customMusicBox');
+    const musicInput = document.getElementById('musicInput');
+    const musicLabel = document.getElementById('musicLabel');
+    const musicVolInput = document.getElementById('musicVol');
+    const musicVolVal = document.getElementById('musicVolVal');
+    const testAudioBtn = document.getElementById('testAudioBtn');
+
+    const frameStyleInput = document.getElementById('frameStyle');
+    const fontFamilyInput = document.getElementById('fontFamily');
+    const fontSizeInput = document.getElementById('fontSize');
+    const textPosInput = document.getElementById('textPos');
+    const textColorInput = document.getElementById('textColor');
+    const overlayOpacityInput = document.getElementById('overlayOpacity');
+    const opVal = document.getElementById('opVal');
+
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const bgVideo = document.getElementById('bgVideo');
+    const voiceAudio = document.getElementById('voiceAudio');
+    const bgMusicAudio = document.getElementById('bgMusicAudio');
+    const statusMsg = document.getElementById('statusMsg');
+    const renderBtn = document.getElementById('renderBtn');
+
+    const resultBox = document.getElementById('resultBox');
+    const resultVideo = document.getElementById('resultVideo');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const shareBtn = document.getElementById('shareBtn');
+
+    let hasVideo = false;
+    let hasAudio = false;
+    let hasCustomMusic = false;
+    let isRendering = false;
+    let isTestingAudio = false;
+    let generatedBlob = null;
+    let generatedExt = 'mp4';
+
+    // Web Audio API (mixagem de voz + música)
+    let audioCtx = null;
+    let voiceSourceNode = null;
+    let musicSourceNode = null;
+    let voiceGain = null;
+    let musicGain = null;
+    let streamDest = null;
+    let stopAmbientFn = null;
+
+    // Gravação de microfone
+    let micRecorder = null;
+    let micChunks = [];
+    let isRecordingMic = false;
+
+    function initAudioGraph() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        streamDest = audioCtx.createMediaStreamDestination();
+
+        voiceGain = audioCtx.createGain();
+        musicGain = audioCtx.createGain();
+
+        voiceGain.gain.value = Number(voiceVolInput.value) / 100;
+        musicGain.gain.value = Number(musicVolInput.value) / 100;
+
+        voiceGain.connect(streamDest);
+        voiceGain.connect(audioCtx.destination);
+
+        musicGain.connect(streamDest);
+        musicGain.connect(audioCtx.destination);
+      }
+
+      if (!voiceSourceNode) {
+        voiceSourceNode = audioCtx.createMediaElementSource(voiceAudio);
+        voiceSourceNode.connect(voiceGain);
+      }
+
+      if (!musicSourceNode) {
+        musicSourceNode = audioCtx.createMediaElementSource(bgMusicAudio);
+        musicSourceNode.connect(musicGain);
+      }
+    }
+
+    // Música ambiente instrumental gerada ao vivo (acordes suaves)
+    function startAmbientPad() {
+      stopAmbientPad();
+      if (!audioCtx || !musicGain) return;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 580;
+
+      const padMaster = audioCtx.createGain();
+      padMaster.gain.value = 0.001;
+      padMaster.gain.exponentialRampToValueAtTime(0.35, audioCtx.currentTime + 1.5);
+
+      filter.connect(padMaster);
+      padMaster.connect(musicGain);
+
+      // Acorde suave Dó maior com 7ª e 9ª (paz / oração)
+      const freqs = [130.81, 196.00, 246.94, 293.66, 329.63];
+      const oscs = freqs.map((f, idx) => {
+        const osc = audioCtx.createOscillator();
+        const subGain = audioCtx.createGain();
+        osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+        osc.frequency.value = f;
+        subGain.gain.value = 0.18 / freqs.length;
+        osc.connect(subGain);
+        subGain.connect(filter);
+        osc.start();
+        return osc;
+      });
+
+      stopAmbientFn = () => {
+        try {
+          padMaster.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.15);
+          setTimeout(() => {
+            oscs.forEach(o => { try { o.stop(); o.disconnect(); } catch (e) {} });
+            try { filter.disconnect(); padMaster.disconnect(); } catch (e) {}
+          }, 250);
+        } catch (e) {}
+      };
+    }
+
+    function stopAmbientPad() {
+      if (stopAmbientFn) {
+        stopAmbientFn();
+        stopAmbientFn = null;
+      }
+    }
+
+    function stopAllPreviewAudio() {
+      voiceAudio.pause();
+      voiceAudio.currentTime = 0;
+      bgMusicAudio.pause();
+      bgMusicAudio.currentTime = 0;
+      stopAmbientPad();
+      isTestingAudio = false;
+      testAudioBtn.textContent = '🔊 Testar Voz + Música';
+    }
+
+    presetSelect.addEventListener('change', () => {
+      if (!presetSelect.value) return;
+      const [ref, txt] = presetSelect.value.split('|');
+      verseRef.value = ref;
+      verseText.value = txt;
+    });
+
+    voiceVolInput.addEventListener('input', () => {
+      voiceVolVal.textContent = voiceVolInput.value + '%';
+      if (voiceGain) voiceGain.gain.value = Number(voiceVolInput.value) / 100;
+    });
+
+    musicVolInput.addEventListener('input', () => {
+      musicVolVal.textContent = musicVolInput.value + '%';
+      if (musicGain) musicGain.gain.value = Number(musicVolInput.value) / 100;
+    });
+
+    musicMode.addEventListener('change', () => {
+      customMusicBox.style.display = musicMode.value === 'custom' ? 'block' : 'none';
+      if (isTestingAudio) stopAllPreviewAudio();
+    });
+
+    overlayOpacityInput.addEventListener('input', () => {
+      opVal.textContent = overlayOpacityInput.value + '%';
+    });
+
+    videoInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      bgVideo.src = URL.createObjectURL(file);
+      bgVideo.onloadeddata = () => {
+        hasVideo = true;
+        bgVideo.play().catch(() => {});
+        videoLabel.textContent = '✅ Vídeo: ' + file.name;
+      };
+    });
+
+    function setVoiceSource(url, labelText) {
+      voiceAudio.src = url;
+      hasAudio = true;
+      audioLabel.textContent = labelText;
+      statusMsg.textContent = 'Tudo pronto! Você já pode testar o som ou gerar o vídeo.';
+    }
+
+    audioInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      setVoiceSource(URL.createObjectURL(file), '✅ Voz: ' + file.name);
+    });
+
+    musicInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      bgMusicAudio.src = URL.createObjectURL(file);
+      hasCustomMusic = true;
+      musicLabel.textContent = '✅ Música: ' + file.name;
+    });
+
+    recordBtn.addEventListener('click', async () => {
+      if (!isRecordingMic) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          micChunks = [];
+          micRecorder = new MediaRecorder(stream);
+          micRecorder.ondataavailable = (e) => { if (e.data.size > 0) micChunks.push(e.data); };
+          micRecorder.onstop = () => {
+            stream.getTracks().forEach(t => t.stop());
+            const blob = new Blob(micChunks, { type: micRecorder.mimeType || 'audio/webm' });
+            setVoiceSource(URL.createObjectURL(blob), '✅ Voz gravada agora!');
+          };
+          micRecorder.start();
+          isRecordingMic = true;
+          recordBtn.textContent = '⏹️ Parar Gravação';
+          recordBtn.className = 'btn btn-danger';
+          statusMsg.textContent = 'Gravando sua voz... Leia a passagem bíblica!';
+        } catch (err) {
+          alert('Não foi possível acessar o microfone: ' + err.message);
+        }
+      } else {
+        micRecorder.stop();
+        isRecordingMic = false;
+        recordBtn.textContent = '🔴 Gravar minha voz agora';
+        recordBtn.className = 'btn btn-secondary';
+      }
+    });
+
+    testAudioBtn.addEventListener('click', async () => {
+      if (isRendering) return;
+      if (isTestingAudio) {
+        stopAllPreviewAudio();
+        return;
+      }
+      if (!hasAudio) {
+        alert('Importe ou grave um áudio da sua voz primeiro.');
+        return;
+      }
+
+      initAudioGraph();
+      await audioCtx.resume();
+
+      isTestingAudio = true;
+      testAudioBtn.textContent = '⏹️ Parar Teste de Som';
+
+      voiceAudio.currentTime = 0;
+      voiceAudio.play().catch(() => {});
+
+      if (musicMode.value === 'ambient') {
+        startAmbientPad();
+      } else if (musicMode.value === 'custom' && hasCustomMusic) {
+        bgMusicAudio.currentTime = 0;
+        bgMusicAudio.play().catch(() => {});
+      }
+
+      voiceAudio.onended = () => {
+        if (isTestingAudio) stopAllPreviewAudio();
+      };
+    });
+
+    // Desenho estilo "cover"
+    function drawVideoCover(ctx, video, w, h) {
+      const vw = video.videoWidth || w;
+      const vh = video.videoHeight || h;
+      const scale = Math.max(w / vw, h / vh);
+      const nw = vw * scale;
+      const nh = vh * scale;
+      ctx.drawImage(video, (w - nw) / 2, (h - nh) / 2, nw, nh);
+    }
+
+    function wrapLines(ctx, text, maxWidth) {
+      const paragraphs = text.split('\n');
+      const lines = [];
+      for (const p of paragraphs) {
+        const words = p.trim().split(/\s+/);
+        let line = '';
+        for (const w of words) {
+          const test = line ? line + ' ' + w : w;
+          if (ctx.measureText(test).width > maxWidth && line) {
+            lines.push(line);
+            line = w;
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+      }
+      return lines;
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawFrame(timeMs) {
+      const W = canvas.width;
+      const H = canvas.height;
+
+      // 1. Fundo
+      if (hasVideo && bgVideo.readyState >= 2) {
+        drawVideoCover(ctx, bgVideo, W, H);
+      } else {
+        const t = (timeMs || 0) * 0.0005;
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, `hsl(${215 + Math.sin(t) * 15}, 65%, 16%)`);
+        grad.addColorStop(0.5, '#1e1b4b');
+        grad.addColorStop(1, `hsl(${35 + Math.cos(t) * 10}, 55%, 18%)`);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // 2. Película escura
+      const op = Number(overlayOpacityInput.value) / 100;
+      ctx.fillStyle = `rgba(0, 0, 0, ${op})`;
+      ctx.fillRect(0, 0, W, H);
+
+      // 3. Preparação do texto e medidas
+      const size = Number(fontSizeInput.value);
+      const fontFam = fontFamilyInput.value;
+      const lineHeight = size * 1.42;
+      ctx.font = `600 ${size}px ${fontFam}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      const maxWidth = W - 140;
+      const lines = wrapLines(ctx, `"${verseText.value.trim()}"`, maxWidth);
+      const textBlockH = lines.length * lineHeight;
+      const totalBlockH = textBlockH + 90;
+
+      let startY;
+      if (textPosInput.value === 'top') startY = 170;
+      else if (textPosInput.value === 'bottom') startY = H - totalBlockH - 150;
+      else startY = (H - totalBlockH) / 2 + 20;
+
+      // 4. Molduras Bíblicas
+      const frame = frameStyleInput.value;
+      if (frame === 'gold') {
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.78)';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(36, 48, W - 72, H - 96);
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(50, 62, W - 100, H - 124);
+
+        // Cruz discreta no topo
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.85)';
+        ctx.fillRect(W / 2 - 2, 82, 4, 34);
+        ctx.fillRect(W / 2 - 12, 92, 24, 4);
+      } else if (frame === 'glass') {
+        const boxY = startY - 52;
+        const boxH = totalBlockH + 40;
+        drawRoundRect(ctx, 48, boxY, W - 96, boxH, 28);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.62)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      } else if (frame === 'minimal') {
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(W / 2 - 140, startY - 36);
+        ctx.lineTo(W / 2 + 140, startY - 36);
+        ctx.moveTo(W / 2 - 140, startY + totalBlockH - 12);
+        ctx.lineTo(W / 2 + 140, startY + totalBlockH - 12);
+        ctx.stroke();
+      } else if (frame === 'glow') {
+        const glowGrad = ctx.createRadialGradient(W / 2, 160, 20, W / 2, 160, 420);
+        glowGrad.addColorStop(0, 'rgba(251, 191, 36, 0.32)');
+        glowGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        ctx.fillStyle = glowGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        drawRoundRect(ctx, 34, 44, W - 68, H - 88, 36);
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.65)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+
+      // 5. Referência bíblica
+      const refText = verseRef.value.trim().toUpperCase();
+      if (refText) {
+        ctx.font = '700 28px system-ui, sans-serif';
+        ctx.fillStyle = '#fbbf24';
+        ctx.shadowColor = 'rgba(0,0,0,0.85)';
+        ctx.shadowBlur = 10;
+        ctx.fillText(refText, W / 2, startY);
+      }
+
+      // 6. Texto do versículo
+      ctx.font = `600 ${size}px ${fontFam}`;
+      ctx.fillStyle = textColorInput.value;
+      ctx.shadowColor = 'rgba(0,0,0,0.9)';
+      ctx.shadowBlur = 14;
+
+      let y = startY + 62;
+      for (const line of lines) {
+        ctx.fillText(line, W / 2, y);
+        y += lineHeight;
+      }
+      ctx.shadowBlur = 0;
+    }
+
+    function previewLoop(ts) {
+      drawFrame(ts);
+      requestAnimationFrame(previewLoop);
+    }
+    requestAnimationFrame(previewLoop);
+
+    function getSupportedMimeType() {
+      const types = [
+        'video/mp4;codecs=avc1,mp4a.40.2',
+        'video/mp4',
+        'video/webm;codecs=vp9,opus',
+        'video/webm;codecs=vp8,opus',
+        'video/webm'
+      ];
+      return types.find(t => MediaRecorder.isTypeSupported(t)) || '';
+    }
+
+    renderBtn.addEventListener('click', async () => {
+      if (isRendering) return;
+      if (!hasAudio || !voiceAudio.src) {
+        alert('Por favor, importe o áudio da sua voz ou clique em "Gravar minha voz agora" antes de gerar o vídeo.');
+        return;
+      }
+
+      stopAllPreviewAudio();
+      isRendering = true;
+      renderBtn.disabled = true;
+      resultBox.style.display = 'none';
+      statusMsg.textContent = '⏳ Gerando vídeo com voz, música e moldura... Aguarde o áudio terminar.';
+
+      try {
+        initAudioGraph();
+        await audioCtx.resume();
+
+        const canvasStream = canvas.captureStream(30);
+        const combinedStream = new MediaStream([
+          ...canvasStream.getVideoTracks(),
+          ...streamDest.stream.getAudioTracks()
+        ]);
+
+        const mimeType = getSupportedMimeType();
+        generatedExt = mimeType.includes('mp4') ? 'mp4' : 'webm';
+
+        const recorder = mimeType
+          ? new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 3500000 })
+          : new MediaRecorder(combinedStream);
+
+        const chunks = [];
+        recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+
+        recorder.onstop = () => {
+          stopAllPreviewAudio();
+          generatedBlob = new Blob(chunks, { type: mimeType || 'video/webm' });
+          resultVideo.src = URL.createObjectURL(generatedBlob);
+          resultBox.style.display = 'flex';
+          statusMsg.textContent = `✅ Pronto! Vídeo gerado (${generatedExt.toUpperCase()}).`;
+          isRendering = false;
+          renderBtn.disabled = false;
+
+          const fileTest = new File([generatedBlob], `biblia.${generatedExt}`, { type: generatedBlob.type });
+          if (navigator.canShare && navigator.canShare({ files: [fileTest] })) {
+            shareBtn.style.display = 'flex';
+          }
+        };
+
+        if (hasVideo) {
+          bgVideo.currentTime = 0;
+          await bgVideo.play().catch(() => {});
+        }
+        voiceAudio.currentTime = 0;
+
+        recorder.start(200);
+
+        // Inicia música de fundo junto com a gravação
+        if (musicMode.value === 'ambient') {
+          startAmbientPad();
+        } else if (musicMode.value === 'custom' && hasCustomMusic) {
+          bgMusicAudio.currentTime = 0;
+          await bgMusicAudio.play().catch(() => {});
+        }
+
+        await voiceAudio.play();
+
+        voiceAudio.onended = () => {
+          setTimeout(() => {
+            if (recorder.state === 'recording') recorder.stop();
+          }, 450);
+        };
+      } catch (err) {
+        stopAllPreviewAudio();
+        alert('Erro ao gerar o vídeo: ' + err.message);
+        isRendering = false;
+        renderBtn.disabled = false;
+        statusMsg.textContent = 'Ocorreu um erro. Tente novamente.';
+      }
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      if (!generatedBlob) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(generatedBlob);
+      a.download = `mensagem-biblica.${generatedExt}`;
+      a.click();
+    });
+
+    shareBtn.addEventListener('click', async () => {
+      if (!generatedBlob) return;
+      const file = new File([generatedBlob], `mensagem-biblica.${generatedExt}`, { type: generatedBlob.type });
+      try {
+        await navigator.share({
+          title: verseRef.value || 'Mensagem Bíblica',
+          files: [file]
+        });
+      } catch (e) {}
+    });
+  </script>
+</body>
+</html>
